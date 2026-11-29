@@ -1,0 +1,12 @@
+/dist/
+/bin/
+/obj/
+/恢复数据/
+/SourceSnapshot.json
+reminders*.json
+.env
+.env.*
+*.exe
+*.pdb
+*.user
+*.suo
