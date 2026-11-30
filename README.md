@@ -2,11 +2,11 @@
 
 在 Windows 电脑上安排提醒，到点通过 PushPlus App 推送到手机。
 
-适用于 2.4.4。
+适用于 2.4.5。
 
-[下载 Windows 程序（v2.4.4）](https://github.com/zychen8721/global-reminder/releases/download/v2.4.4/261130_GlobalReminder.exe) · [查看最新发行版](https://github.com/zychen8721/global-reminder/releases/latest) · [第一次使用](#第一次使用) · [连接 AI 工具](#ai-怎样与程序通信)
+[下载 Windows 程序（v2.4.5）](https://github.com/zychen8721/global-reminder/releases/download/v2.4.5/261201_GlobalReminder.exe) · [查看最新发行版](https://github.com/zychen8721/global-reminder/releases/latest) · [第一次使用](#第一次使用) · [连接 AI 工具](#ai-怎样与程序通信)
 
-下载 **261130_GlobalReminder.exe** 后双击打开，按下文配置自己的 PushPlus 账户。也可在 GitHub 发行页面的 **Assets** 中找到同一个文件。
+下载 **261201_GlobalReminder.exe** 后双击打开，按下文配置自己的 PushPlus 账户。也可在 GitHub 发行页面的 **Assets** 中找到同一个文件。
 
 普通使用从[第一次使用](#第一次使用)开始。想让 AI 帮忙安装和管理提醒，可以直接看[给 AI 的安装提示词](#给-ai-的安装提示词)，或跳到 [Codex](#接入-codex)、[Claude Code](#接入-claude-code)、[Hermes](#接入-hermes) 的接入方法。
 
@@ -24,7 +24,7 @@
 
 准备一台装有 .NET Framework 4.8 或 4.8.1 的 Windows 电脑，以及已安装并登录 PushPlus App 的手机。Windows 11 已内置相应运行环境，其他电脑可参考微软的安装说明。[运行环境说明](https://learn.microsoft.com/en-us/dotnet/framework/install/on-windows-and-server)
 
-1. **打开程序。** 把下载的可执行文件放进一个长期使用的文件夹，双击运行。本版下载文件名为 `261130_GlobalReminder.exe`。
+1. **打开程序。** 把下载的可执行文件放进一个长期使用的文件夹，双击运行。本版下载文件名为 `261201_GlobalReminder.exe`。
 2. **连接自己的 PushPlus。** 在自己的 PushPlus 账户中取得用户令牌 token，打开电脑程序的“推送设置”，填入令牌，按需勾选“登录 Windows 后自动在托盘启动”，点击“保存设置”。
 3. **先试一次手机通知。** 再次打开“推送设置”，点击“发送测试”，在手机上确认收到“全局提醒测试”。手机需允许 PushPlus 发送通知，并与填写令牌的账户对应。[PushPlus App 配置说明](https://pushplus.plus/doc/channel/app.html)
 4. **保存第一条提醒。** 点击“新建提醒”，选择日期，按 `14:30` 的格式填写时间，输入提醒内容，点击“保存提醒”。回到“待提醒”列表核对内容和时间。
@@ -119,7 +119,7 @@ PushPlus App → 手机通知
 
 STDIO 表示客户端启动一个本地进程，通过标准输入和输出交换请求。该接口进程管理提醒列表，持续运行的托盘后台负责到点发送。因此，关闭 AI 对话后，托盘后台仍可继续执行已经保存的提醒。
 
-下面的教程假设程序已放在 `D:\Apps\GlobalReminder\261130_GlobalReminder.exe`。复制命令前，改成你自己的完整路径。先按“第一次使用”启动程序、填写 PushPlus 令牌并确认测试通知送达。
+下面的教程假设程序已放在 `D:\Apps\GlobalReminder\261201_GlobalReminder.exe`。复制命令前，改成你自己的完整路径。先按“第一次使用”启动程序、填写 PushPlus 令牌并确认测试通知送达。
 
 ## 给 AI 的安装提示词
 
@@ -140,7 +140,7 @@ STDIO 表示客户端启动一个本地进程，通过标准输入和输出交�
 以下命令在 Windows PowerShell 中执行，前提是已安装 Codex CLI，并能使用 `codex` 命令。
 
 ```powershell
-codex mcp add global-reminder -- 'D:\Apps\GlobalReminder\261130_GlobalReminder.exe' --mcp
+codex mcp add global-reminder -- 'D:\Apps\GlobalReminder\261201_GlobalReminder.exe' --mcp
 codex mcp get global-reminder
 ```
 
@@ -151,7 +151,7 @@ codex mcp get global-reminder
 以下命令在 Windows PowerShell 中执行，前提是已安装 Claude Code，并能使用 `claude` 命令。`--scope user` 将此服务注册到当前用户范围，方便在不同项目中调用。
 
 ```powershell
-claude mcp add --transport stdio --scope user global-reminder -- 'D:\Apps\GlobalReminder\261130_GlobalReminder.exe' --mcp
+claude mcp add --transport stdio --scope user global-reminder -- 'D:\Apps\GlobalReminder\261201_GlobalReminder.exe' --mcp
 claude mcp get global-reminder
 ```
 
@@ -162,7 +162,7 @@ claude mcp get global-reminder
 如果 Hermes 原生运行在 Windows 中，在 PowerShell 中执行以下命令。`--args` 放在最后，用于把 `--mcp` 传给提醒程序。
 
 ```powershell
-hermes mcp add global-reminder --command 'D:\Apps\GlobalReminder\261130_GlobalReminder.exe' --args --mcp
+hermes mcp add global-reminder --command 'D:\Apps\GlobalReminder\261201_GlobalReminder.exe' --args --mcp
 hermes mcp test global-reminder
 hermes mcp list
 ```
@@ -174,7 +174,7 @@ hermes mcp list
 ```yaml
 mcp_servers:
   global-reminder:
-    command: 'D:\Apps\GlobalReminder\261130_GlobalReminder.exe'
+    command: 'D:\Apps\GlobalReminder\261201_GlobalReminder.exe'
     args: ['--mcp']
 ```
 
@@ -182,20 +182,20 @@ Hermes 原生 Windows 与 WSL 安装使用各自的数据和配置目录，请�
 
 ## 在 WSL 中使用
 
-如果 AI 客户端运行在同一台 Windows 电脑的 WSL 中，需要使用 WSL 路径，例如 `/mnt/d/Apps/GlobalReminder/261130_GlobalReminder.exe`。
+如果 AI 客户端运行在同一台 Windows 电脑的 WSL 中，需要使用 WSL 路径，例如 `/mnt/d/Apps/GlobalReminder/261201_GlobalReminder.exe`。
 
 WSL 支持通过互操作功能启动 Windows 可执行文件，由当前 Windows 用户运行。下面是对应路径的注册示例，仍需通过状态工具核对连接结果。[Windows 与 WSL 互操作说明](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
 
 ```bash
 # 按自己实际使用的客户端选择一条注册命令
-codex mcp add global-reminder -- /mnt/d/Apps/GlobalReminder/261130_GlobalReminder.exe --mcp
+codex mcp add global-reminder -- /mnt/d/Apps/GlobalReminder/261201_GlobalReminder.exe --mcp
 
-claude mcp add --transport stdio --scope user global-reminder -- /mnt/d/Apps/GlobalReminder/261130_GlobalReminder.exe --mcp
+claude mcp add --transport stdio --scope user global-reminder -- /mnt/d/Apps/GlobalReminder/261201_GlobalReminder.exe --mcp
 
-hermes mcp add global-reminder --command /mnt/d/Apps/GlobalReminder/261130_GlobalReminder.exe --args --mcp
+hermes mcp add global-reminder --command /mnt/d/Apps/GlobalReminder/261201_GlobalReminder.exe --args --mcp
 ```
 
-云端任务、另一台 Linux 或 Mac 电脑、NAS 上的 AI，需要另外建立到这台 Windows 电脑的通信桥接。2.4.4 提供的是本机 STDIO 接口，远程 HTTP 接入属于单独的集成工作。
+云端任务、另一台 Linux 或 Mac 电脑、NAS 上的 AI，需要另外建立到这台 Windows 电脑的通信桥接。2.4.5 提供的是本机 STDIO 接口，远程 HTTP 接入属于单独的集成工作。
 
 ## 其他 AI 客户端
 
@@ -214,7 +214,7 @@ hermes mcp add global-reminder --command /mnt/d/Apps/GlobalReminder/261130_Globa
 {
   "mcpServers": {
     "global-reminder": {
-      "command": "D:\\Apps\\GlobalReminder\\261130_GlobalReminder.exe",
+      "command": "D:\\Apps\\GlobalReminder\\261201_GlobalReminder.exe",
       "args": ["--mcp"]
     }
   }
@@ -257,7 +257,7 @@ PushPlus 令牌在全局提醒自己的“推送设置”中管理。MCP 客户�
 
 工具返回 `ok=true` 后，再用 `reminder_list` 确认内容、时间和状态。示例日期用于展示格式，实际使用时请填写未来的具体时间；同一次创建的重试沿用同一个 `request_id`。
 
-2.4.4 的 Codex 接入已在 Windows 本机验证。Claude Code、Hermes 及 WSL 部分按官方接口文档提供配置示例，实际连接结果以相应客户端的工具调用为准。
+2.4.5 的 Codex 接入已在 Windows 本机验证。Claude Code、Hermes 及 WSL 部分按官方接口文档提供配置示例，实际连接结果以相应客户端的工具调用为准。
 
 ## 从源码构建
 

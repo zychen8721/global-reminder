@@ -133,7 +133,7 @@ namespace GlobalReminder
         private static void WritePortableGuide(string directory, string executable)
         {
             string path = Path.Combine(directory, "使用说明.txt");
-            string text = "全局提醒 2.4.4\r\n\r\n" +
+            string text = "全局提醒 2.4.5\r\n\r\n" +
                 "双击 GlobalReminder.exe。关闭窗口会留在托盘；右键托盘可退出。\r\n" +
                 "程序与恢复数据文件夹应整体保留在 OneDrive，并设为始终保留在此设备上。云端是否同步完成以 OneDrive 为准。\r\n" +
                 "实际调度记录保存在本机 AppData；每次提醒变化会更新本目录恢复副本，不包含 PushPlus 令牌。\r\n" +

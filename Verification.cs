@@ -128,6 +128,18 @@ internal static class Verification
                 var displayedRow = (ListBoxItem)window.Control<ListBox>("Items").ItemContainerGenerator.ContainerFromIndex(0);
                 var countdown = FindText(displayedRow, firstRow.RemainingLabel);
                 Check(countdown != null, "countdown binding renders in the reminder time column");
+                var statusLabel = FindText(displayedRow, firstRow.Status);
+                var statusBadge = statusLabel == null ? null : VisualTreeHelper.GetParent(statusLabel) as Border;
+                Check(statusBadge != null, "pending row renders the status badge beside its two-line due date");
+                var dueCell = (FrameworkElement)VisualTreeHelper.GetParent(countdown);
+                Check(Math.Abs(statusBadge.ActualHeight - dueCell.ActualHeight) <= 1,
+                    "status badge keeps its original height beside the two-line due date");
+                // The natural text height excludes space a stretched label may leave below its text.
+                var textCenter = statusLabel.TranslatePoint(
+                    new Point(statusLabel.DesiredSize.Width / 2, statusLabel.DesiredSize.Height / 2), statusBadge);
+                Check(Math.Abs(textCenter.X - statusBadge.ActualWidth / 2) <= 1 &&
+                    Math.Abs(textCenter.Y - statusBadge.ActualHeight / 2) <= 1,
+                    "status text is centered in the badge beside a two-line due date");
                 firstRow.RefreshRemaining(DateTime.UtcNow.AddHours(23));
                 window.UpdateLayout();
                 Check(countdown.Text == firstRow.RemainingLabel && countdown.Text.EndsWith("分钟后"),

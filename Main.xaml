@@ -57,7 +57,8 @@
               </TextBlock>
             </StackPanel>
             <Border Grid.Column="2" Background="{Binding StatusBackground}" CornerRadius="4" Padding="9,4" HorizontalAlignment="Left">
-              <TextBlock Text="{Binding Status}" Foreground="{Binding StatusForeground}" FontSize="12"/>
+              <TextBlock Text="{Binding Status}" Foreground="{Binding StatusForeground}" FontSize="12"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
             </Border>
           </Grid>
         </DataTemplate></ListBox.ItemTemplate>
