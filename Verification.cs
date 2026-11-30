@@ -187,14 +187,38 @@ internal static class Verification
                     await Task.Delay(250);Render(dialog,Path.Combine(folder,"settings.png"),1.5);dialog.Close();
                 }),DispatcherPriority.Background);
                 window.Control<Button>("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                string backupDirectory = Path.Combine(folder, "backup-only");
+                var backupFinished = new TaskCompletionSource<bool>();
                 window.Dispatcher.BeginInvoke((Action)(async ()=>
                 {
-                    var dialog=window.OwnedWindows.Cast<Window>().OfType<ReminderDialog>().Single();
-                    await Task.Delay(200);Render(dialog,Path.Combine(folder,"storage.png"),1.5);
-                    Check(ButtonIn(dialog,"迁到此处")!=null && ButtonIn(dialog,"从副本恢复")!=null,"storage dialog exposes migration and restore");
-                    dialog.Close();
+                    var dialog = window.OwnedWindows.Cast<Window>().OfType<ReminderDialog>().Single();
+                    try
+                    {
+                        await Task.Delay(200);
+                        var backup = ButtonIn(dialog, "仅备份提醒");
+                        Check(backup != null && ButtonIn(dialog, "选择备份文件夹…") != null &&
+                            ButtonIn(dialog, "迁到此处") != null && ButtonIn(dialog, "从副本恢复") != null,
+                            "storage dialog exposes backup-only, migration and restore");
+                        var destination = dialog.Body.Children.OfType<TextBox>().Single();
+                        destination.Text = @"C:\Example\Reminders";
+                        Render(dialog, Path.Combine(folder, "storage.png"), 1.5);
+                        destination.Text = backupDirectory;
+                        backup.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        for (int attempt = 0; dialog.Busy && attempt < 100; attempt++) await Task.Delay(30);
+                        Check(!dialog.Busy && File.Exists(PortableBackup.BackupPath(backupDirectory)) &&
+                            !Directory.EnumerateFiles(backupDirectory, "*.exe", SearchOption.AllDirectories).Any(),
+                            "backup-only button writes the recovery data without copying the app");
+                        backupFinished.TrySetResult(true);
+                    }
+                    catch (Exception error) { backupFinished.TrySetException(error); }
+                    finally
+                    {
+                        if (dialog.Busy) dialog.SetBusy(false, dialog.Feedback.Text);
+                        dialog.Close();
+                    }
                 }),DispatcherPriority.Background);
                 window.Control<Button>("Storage").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await backupFinished.Task;
                 await Task.Run(()=>store.Access(d=>{d.Items.Single(x=>x.Id==original.Id).DueUtc=DateTime.UtcNow.AddMinutes(-1);return true;},true));
                 before=beats;await window.RefreshAsync();await entered.Task;await Task.Delay(400);
                 Check(beats-before>=5,"UI responsive during slow push");

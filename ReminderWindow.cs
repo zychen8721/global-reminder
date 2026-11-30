@@ -17,8 +17,8 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: AssemblyVersion("2.4.5.0")]
-[assembly: AssemblyFileVersion("2.4.5.0")]
+[assembly: AssemblyVersion("2.4.6.0")]
+[assembly: AssemblyFileVersion("2.4.6.0")]
 
 namespace GlobalReminder
 {
@@ -252,8 +252,8 @@ namespace GlobalReminder
             Control<TextBlock>("NextText").Text = next == null ? "安排下一件需要跟进的事" : next.Text;
             Control<TextBlock>("NextText").ToolTip = next == null ? null : next.Text;
             Control<TextBlock>("Footer").Text = store.BackupError ?? (String.IsNullOrWhiteSpace(snapshot.RecoveryDirectory)
-                ? "关闭窗口后继续在托盘运行 · 可在右侧设置 OneDrive 恢复副本"
-                : "本机运行 · 恢复副本已配置 · 云端同步状态请在 OneDrive 查看");
+                ? "关闭窗口后继续在托盘运行 · 可在「存储与连接」设置提醒备份"
+                : "本机运行 · 已配置提醒备份 · 备份文件夹见「存储与连接」");
             int pending = snapshot.Items.Count(row => Editable(row.Status));
             Control<Button>("PendingTab").Content = "待提醒  " + pending;
             Control<Button>("HistoryTab").Content = "历史记录  " + (snapshot.Items.Length - pending);

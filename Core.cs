@@ -78,7 +78,7 @@ namespace GlobalReminder
                             if (!String.IsNullOrWhiteSpace(data.RecoveryDirectory))
                             {
                                 try { PortableBackup.Export(data, data.RecoveryDirectory); BackupError = null; }
-                                catch (Exception) { BackupError = "恢复副本更新失败，请检查 OneDrive 文件夹是否可用。提醒仍保存在本机。"; }
+                                catch (Exception) { BackupError = "恢复副本更新失败，请检查所选备份文件夹是否可用。提醒仍保存在本机。"; }
                             }
                         }
                         finally { if (File.Exists(temp)) File.Delete(temp); }

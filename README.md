@@ -2,9 +2,9 @@
 
 在 Windows 电脑上安排提醒，到点通过 PushPlus App 推送到手机。
 
-适用于 2.4.5。
+适用于 2.4.6。
 
-[下载 Windows 程序（v2.4.5）](https://github.com/zychen8721/global-reminder/releases/download/v2.4.5/261201_GlobalReminder.exe) · [查看最新发行版](https://github.com/zychen8721/global-reminder/releases/latest) · [第一次使用](#第一次使用) · [连接 AI 工具](#ai-怎样与程序通信)
+[下载 Windows 程序（v2.4.6）](https://github.com/zychen8721/global-reminder/releases/download/v2.4.6/261201_GlobalReminder.exe) · [查看最新发行版](https://github.com/zychen8721/global-reminder/releases/latest) · [第一次使用](#第一次使用) · [连接 AI 工具](#ai-怎样与程序通信)
 
 下载 **261201_GlobalReminder.exe** 后双击打开，按下文配置自己的 PushPlus 账户。也可在 GitHub 发行页面的 **Assets** 中找到同一个文件。
 
@@ -83,14 +83,14 @@ Windows 托盘图标上的蓝底白字圆形角标显示未来待发送提醒的
 
 提醒记录和加密后的令牌保存在当前 Windows 用户的本地应用数据目录。令牌由 Windows 当前用户账户加密保存。
 
-需要恢复副本时，打开“存储与连接”，选择一个独立文件夹，点击“迁到此处”。程序会复制到所选位置，并在该位置维护“恢复数据”文件夹。恢复副本包含提醒内容和历史记录，适合放在自己管理的同步目录中。
+要备份提醒，打开“存储与连接”，点“选择备份文件夹…”，再点“仅备份提醒”。程序继续从原路径运行，提醒内容和历史记录会自动更新到所选文件夹下的“恢复数据”。PushPlus 令牌保存在本机。
 
-使用 OneDrive 时，把该文件夹设为“始终保留在此设备上”，并等同步完成。
+需要云端副本时，选择 OneDrive 里的独立文件夹，将它设为“始终保留在此设备上”，并在 OneDrive 客户端查看同步状态。需要连同程序一起迁移时，可以使用“迁到此处”。
 
 更换电脑或重装后按以下顺序恢复。
 
 1. 先退出旧电脑上的提醒后台，避免两台电脑重复发送。
-2. 将程序和“恢复数据”文件夹一并带到新电脑。
+2. 在新电脑上下载或复制程序，并准备好存有“恢复数据”的备份文件夹。
 3. 打开程序，进入“存储与连接”，选择保存恢复副本的文件夹，点击“从副本恢复”。恢复要求新电脑上的提醒列表为空。
 4. 在“推送设置”中重新填写自己的 PushPlus 令牌，并核对登录自启设置。
 5. 逐条核对“恢复待确认”的提醒，编辑为未来时间并保存后启用。
@@ -132,6 +132,8 @@ STDIO 表示客户端启动一个本地进程，通过标准输入和输出交�
 > 请为我当前使用的 Codex、Claude Code 或 Hermes 注册名为 global-reminder 的本地 STDIO MCP 服务。启动命令是程序的完整路径，启动参数为 --mcp。把这项配置合并到当前客户端使用的配置中，保留其他现有服务。
 >
 > PushPlus 令牌由我在程序的推送设置里填写。注册后重新加载工具或开一个新对话，列出本服务的五项提醒工具，再调用 reminder_status 和 reminder_list。请报告后台是否运行、PushPlus 是否已配置，以及当前有多少条待发送提醒。需要我操作的设置，请指明界面位置。
+>
+> 如果我要求备份提醒，请保留程序及 MCP 的运行路径，让我在“存储与连接”里选择备份文件夹并点击“仅备份提醒”。使用 OneDrive 时，同步状态以 OneDrive 客户端为准。
 >
 > 今后我让你创建提醒时，请先确认内容、具体日期时间和时区。使用稳定的 request_id 创建，重试沿用原编号。保存后读回列表核对，再告诉我实际提醒时间和 PushPlus App 渠道。
 
@@ -195,7 +197,7 @@ claude mcp add --transport stdio --scope user global-reminder -- /mnt/d/Apps/Glo
 hermes mcp add global-reminder --command /mnt/d/Apps/GlobalReminder/261201_GlobalReminder.exe --args --mcp
 ```
 
-云端任务、另一台 Linux 或 Mac 电脑、NAS 上的 AI，需要另外建立到这台 Windows 电脑的通信桥接。2.4.5 提供的是本机 STDIO 接口，远程 HTTP 接入属于单独的集成工作。
+云端任务、另一台 Linux 或 Mac 电脑、NAS 上的 AI，需要另外建立到这台 Windows 电脑的通信桥接。2.4.6 提供的是本机 STDIO 接口，远程 HTTP 接入属于单独的集成工作。
 
 ## 其他 AI 客户端
 
@@ -257,7 +259,7 @@ PushPlus 令牌在全局提醒自己的“推送设置”中管理。MCP 客户�
 
 工具返回 `ok=true` 后，再用 `reminder_list` 确认内容、时间和状态。示例日期用于展示格式，实际使用时请填写未来的具体时间；同一次创建的重试沿用同一个 `request_id`。
 
-2.4.5 的 Codex 接入已在 Windows 本机验证。Claude Code、Hermes 及 WSL 部分按官方接口文档提供配置示例，实际连接结果以相应客户端的工具调用为准。
+2.4.6 的 Codex 接入已在 Windows 本机验证。Claude Code、Hermes 及 WSL 部分按官方接口文档提供配置示例，实际连接结果以相应客户端的工具调用为准。
 
 ## 从源码构建
 

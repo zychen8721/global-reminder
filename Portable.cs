@@ -34,6 +34,25 @@ namespace GlobalReminder
             return Path.Combine(NormalizeDirectory(directory), "恢复数据", "reminders.previous.json");
         }
 
+        internal static void ConfigureRecoveryBackup(Store store, string directory)
+        {
+            string target = NormalizeDirectory(directory);
+            // A drive-relative path such as C:folder has a root of length two.
+            string root = Path.GetPathRoot(directory);
+            if (String.IsNullOrEmpty(root) || root.Length < 3)
+                throw new ArgumentException("请填写有效的完整文件夹路径。");
+            store.Access(data =>
+            {
+                bool sameDirectory = !String.IsNullOrWhiteSpace(data.RecoveryDirectory) &&
+                    String.Equals(BackupPath(data.RecoveryDirectory), BackupPath(target), StringComparison.OrdinalIgnoreCase);
+                if (!sameDirectory && (File.Exists(BackupPath(target)) || File.Exists(PreviousPath(target))))
+                    throw new InvalidOperationException("此文件夹已有恢复副本。请另选文件夹，或使用「从副本恢复」。");
+                Export(data, target);
+                data.RecoveryDirectory = target;
+                return true;
+            }, true);
+        }
+
         internal static void Export(ReminderData data, string directory)
         {
             if (data == null || data.Items == null)
@@ -152,7 +171,7 @@ namespace GlobalReminder
 
         private static string NormalizeDirectory(string directory)
         {
-            if (String.IsNullOrWhiteSpace(directory)) throw new ArgumentException("请选择保存程序与恢复副本的目录。");
+            if (String.IsNullOrWhiteSpace(directory)) throw new ArgumentException("请选择保存恢复副本的文件夹。");
             return Path.GetFullPath(directory);
         }
 

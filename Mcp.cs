@@ -65,7 +65,7 @@ namespace GlobalReminder
                             {
                                 protocolVersion = version,
                                 capabilities = new { tools = new { listChanged = false } },
-                                serverInfo = new { name = "global-reminder", version = "2.4.5" },
+                                serverInfo = new { name = "global-reminder", version = "2.4.6" },
                                 instructions = "管理当前 Windows 电脑的全局提醒。只有工具返回 ok=true 才能说提醒已保存；答复必须包含准确时间、时区与 PushPlus App 渠道。先确认用户要求的时间，缺少日期或时区时不要猜测。create 的 request_id 对同一请求重试必须相同。电脑上的提醒程序须持续运行，MCP 进程本身不负责发送。"
                             }));
                         }

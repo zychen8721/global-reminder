@@ -27,7 +27,9 @@ internal static class PortableVerification
     private static int Main(string[] args)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
-        string root = Path.Combine(Directory.GetCurrentDirectory(), "qa", "portable-" + Guid.NewGuid().ToString("N"));
+        string root = args.Length == 0
+            ? Path.Combine(Directory.GetCurrentDirectory(), "qa", "portable-" + Guid.NewGuid().ToString("N"))
+            : Path.GetFullPath(args[0]);
         Directory.CreateDirectory(root);
         try
         {
@@ -86,6 +88,41 @@ internal static class PortableVerification
             File.WriteAllBytes(source, new byte[] { 77, 90, 5, 6 });
             Throws(() => PortableBackup.CopyExecutable(source, application), "different existing executable is not overwritten");
             Check(File.ReadAllBytes(installed).SequenceEqual(new byte[] { 77, 90, 1, 2, 3, 4 }), "refused executable replacement preserves target");
+
+            string backupOnlyDirectory = Path.Combine(root, "backup-only");
+            string backupOnlyStorePath = Path.Combine(root, "backup-store", "reminders.json");
+            var backupOnlyStore = new Store(backupOnlyStorePath);
+            const string localToken = "backup-only-verification-token";
+            backupOnlyStore.SaveToken(localToken);
+            var firstReminder = backupOnlyStore.Set(null, "用于备份的模拟提醒", DateTime.UtcNow.AddHours(4));
+            PortableBackup.ConfigureRecoveryBackup(backupOnlyStore, backupOnlyDirectory);
+            var reopenedStore = new Store(backupOnlyStorePath);
+            Check(reopenedStore.Access(data => data.RecoveryDirectory, false) == Path.GetFullPath(backupOnlyDirectory) &&
+                PortableBackup.Read(backupOnlyDirectory).Items.Single().Id == firstReminder.Id,
+                "backup-only creates the first copy and persists the chosen directory");
+            string backupOnlyFile = PortableBackup.BackupPath(backupOnlyDirectory);
+            string initialCopy = File.ReadAllText(backupOnlyFile);
+            Check(reopenedStore.Access(Store.ReadToken, false) == localToken &&
+                !initialCopy.Contains(localToken) && !initialCopy.Contains("ProtectedToken") &&
+                !Directory.EnumerateFiles(backupOnlyDirectory, "*.exe", SearchOption.AllDirectories).Any(),
+                "backup-only keeps the token local and copies no executable");
+
+            PortableBackup.ConfigureRecoveryBackup(reopenedStore, Path.Combine(backupOnlyDirectory, "."));
+            Check(File.ReadAllText(backupOnlyFile) == initialCopy, "reselecting the same normalized directory preserves its backup");
+            reopenedStore.Set(null, "后续新增的模拟提醒", DateTime.UtcNow.AddHours(5));
+            Check(PortableBackup.Read(backupOnlyDirectory).Items.Count == 2,
+                "later reminder changes update the selected backup automatically");
+            Throws(() => PortableBackup.ConfigureRecoveryBackup(reopenedStore, backup),
+                "backup-only refuses a directory with an unrelated recovery copy");
+            Check(reopenedStore.Access(data => data.RecoveryDirectory, false) == Path.GetFullPath(backupOnlyDirectory) &&
+                File.ReadAllText(PortableBackup.BackupPath(backup)) == backupBefore,
+                "a directory collision preserves the previous setting and existing backup");
+            string newDestination = Path.Combine(root, "backup-next");
+            PortableBackup.ConfigureRecoveryBackup(reopenedStore, newDestination);
+            reopenedStore.Set(null, "第三条模拟提醒", DateTime.UtcNow.AddHours(6));
+            Check(PortableBackup.Read(newDestination).Items.Count == 3 &&
+                PortableBackup.Read(backupOnlyDirectory).Items.Count == 2,
+                "switching backup directories sends later updates only to the new destination");
             Console.WriteLine("PASSED " + passed + "; isolated data: " + root);
             return 0;
         }

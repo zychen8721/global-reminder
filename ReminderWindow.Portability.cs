@@ -28,29 +28,43 @@ namespace GlobalReminder
         private void ShowPortability()
         {
             var dialog = new ReminderDialog(this, "存储与连接", 690);
-            dialog.AddLabel("程序与恢复副本目录");
+            dialog.AddLabel("备份文件夹");
             var target = new TextBox { Text = SuggestedPortableDirectory(), TextWrapping = TextWrapping.Wrap };
             dialog.Body.Children.Add(target);
-            var browse = new Button { Content = "选择文件夹…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,8,0,0) };
+            var browse = new Button { Content = "选择备份文件夹…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,8,0,0) };
             dialog.Body.Children.Add(browse);
             browse.Click += (s,e) => {
-                using (var picker = new Forms.FolderBrowserDialog { Description = "选择用于存放全局提醒的独立文件夹", ShowNewFolderButton = true })
+                using (var picker = new Forms.FolderBrowserDialog { Description = "选择备份文件夹。需要云端副本时，请选 OneDrive 内的独立文件夹。", ShowNewFolderButton = true })
                 {
                     if (Directory.Exists(target.Text)) picker.SelectedPath = target.Text;
                     if (picker.ShowDialog() == Forms.DialogResult.OK) target.Text = picker.SelectedPath;
                 }
             };
-            dialog.AddHint("程序和提醒恢复副本放在此目录；实际调度与加密令牌仍保存在本机。迁移会保留原文件，并从新位置重新打开程序。");
-            dialog.AddHint("使用 OneDrive 时，请把此文件夹设为「始终保留在此设备上」，并等它同步完成。关闭电脑期间不能准时推送。");
-            dialog.AddLabel("重装后如何恢复");
-            dialog.AddHint("打开此目录中的程序，点「从副本恢复」，再到「推送设置」填入 PushPlus 令牌。恢复的待发提醒会暂停，逐条编辑时间并保存后才启用。请先退出旧电脑上的发送程序。");
+            dialog.AddHint("「仅备份提醒」会在所选文件夹持续更新提醒记录。程序继续从原路径运行，PushPlus 令牌保存在本机。");
+            dialog.AddHint("选 OneDrive 文件夹时，请设为「始终保留在此设备上」。同步进度在 OneDrive 客户端查看。");
+            dialog.AddHint("「迁到此处」会复制程序并从新路径启动。「从副本恢复」适用于重装或换电脑：先退出旧电脑的后台，再选备份文件夹恢复，重新填写令牌并核对待发提醒。");
             var connect = new Button { Content = "查看 ChatGPT Work / Codex 连接方法", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,8,0,0) };
             dialog.Body.Children.Add(connect);
             connect.Click += (s,e) => ShowMcpConnection(dialog);
-            var move = dialog.AddButton("迁到此处", true);
+            var move = dialog.AddButton("迁到此处", false);
             var restore = dialog.AddButton("从副本恢复", false);
             var close = dialog.AddButton("返回", false);
+            var backupOnly = dialog.AddButton("仅备份提醒", true);
             close.Click += (s,e) => dialog.Close();
+            backupOnly.Click += async (s,e) => {
+                if (dialog.Busy) return;
+                if (sending || operations > 0) { dialog.Feedback.Text = "请等待当前保存或发送完成。"; return; }
+                string directory = target.Text.Trim();
+                maintenance = true; operations++; dialog.SetBusy(true, "正在保存提醒副本…");
+                try
+                {
+                    await Task.Run(() => PortableBackup.ConfigureRecoveryBackup(store, directory));
+                    dialog.SetBusy(false, store.BackupError ?? "提醒备份已启用。提醒变更后会自动更新此文件夹中的副本。");
+                    await RefreshAsync();
+                }
+                catch (Exception ex) { dialog.SetBusy(false, "未启用所选文件夹的备份。" + ex.Message); }
+                finally { operations--; maintenance = false; }
+            };
             move.Click += async (s,e) => {
                 if (dialog.Busy) return;
                 if (sending || operations > 0) { dialog.Feedback.Text = "正在保存或发送提醒，请完成后再迁移。"; return; }
@@ -63,12 +77,7 @@ namespace GlobalReminder
                 {
                     var result = await Task.Run(() => {
                         string executable = PortableBackup.CopyExecutable(source, directory);
-                        store.Access(data => {
-                            if (File.Exists(PortableBackup.BackupPath(directory)) &&
-                                (String.IsNullOrWhiteSpace(data.RecoveryDirectory) || !String.Equals(Path.GetFullPath(data.RecoveryDirectory), directory, StringComparison.OrdinalIgnoreCase)))
-                                throw new InvalidOperationException("此目录已有恢复副本。请使用「从副本恢复」，或另选一个空目录，避免覆盖旧记录。");
-                            PortableBackup.Export(data, directory); data.RecoveryDirectory = directory; return true;
-                        }, true);
+                        PortableBackup.ConfigureRecoveryBackup(store, directory);
                         string note = null;
                         try { if (Program.StartupEnabled()) Program.SetStartupExecutable(executable); }
                         catch (Exception) { note = "启动项未更新，请在新位置的程序里重新勾选开机启动。"; }
@@ -117,7 +126,7 @@ namespace GlobalReminder
         private void ShowMcpConnection(Window owner)
         {
             var dialog = new ReminderDialog(owner, "连接本机 ChatGPT Work / Codex", 650);
-            dialog.AddHint("先完成迁移，再使用这里显示的新路径。在客户端的 MCP 设置中添加本地 STDIO 服务；也可把下面配置加入用户级 .codex/config.toml（不要覆盖其他配置）。");
+            dialog.AddHint("使用当前程序路径在客户端的 MCP 设置中添加本地 STDIO 服务。迁移程序后，请更新客户端里的路径；也可把下面配置加入用户级 .codex/config.toml（不要覆盖其他配置）。");
             var text = new TextBox { Text = McpConfiguration(Forms.Application.ExecutablePath), IsReadOnly = true,
                 AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 130, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             dialog.Body.Children.Add(text);
@@ -133,9 +142,9 @@ namespace GlobalReminder
         private static void WritePortableGuide(string directory, string executable)
         {
             string path = Path.Combine(directory, "使用说明.txt");
-            string text = "全局提醒 2.4.5\r\n\r\n" +
+            string text = "全局提醒 2.4.6\r\n\r\n" +
                 "双击 GlobalReminder.exe。关闭窗口会留在托盘；右键托盘可退出。\r\n" +
-                "程序与恢复数据文件夹应整体保留在 OneDrive，并设为始终保留在此设备上。云端是否同步完成以 OneDrive 为准。\r\n" +
+                "需要程序留在原位置时，打开「存储与连接」，选择备份文件夹并点「仅备份提醒」。使用 OneDrive 时，把备份文件夹设为始终保留在此设备上，同步进度以 OneDrive 为准。\r\n" +
                 "实际调度记录保存在本机 AppData；每次提醒变化会更新本目录恢复副本，不包含 PushPlus 令牌。\r\n" +
                 "重装后打开程序 → 存储与连接 → 从副本恢复 → 推送设置重新填写令牌并启用启动项。恢复的待发项要编辑保存后才会启用。\r\n" +
                 "请只使用一台电脑负责发送；换电脑前先退出旧端。关机和休眠期间无法准时发送。\r\n\r\n" +
